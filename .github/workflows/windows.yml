@@ -14,7 +14,7 @@ jobs:
     runs-on: windows-2025
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
       - name: Check release version
@@ -54,13 +54,17 @@ jobs:
       - name: Build portable executable and installer
         run: ./build/windows.ps1 -InstallDependencies -Installer
       - run: go test ./...
+        # Avoid the runner profile's 8.3 alias (RUNNER~1) in file identity checks.
+        env:
+          TMP: ${{ runner.temp }}
+          TEMP: ${{ runner.temp }}
       - name: Generate SHA-256 checksums
         working-directory: build/bin
         run: |
           Get-FileHash FileFindAgent.exe, FileFindAgent-Setup.exe -Algorithm SHA256 |
             ForEach-Object { "$($_.Hash.ToLowerInvariant())  $(Split-Path -Leaf $_.Path)" } |
             Set-Content SHA256SUMS.txt -Encoding ascii
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: FileFindAgent-windows-x64
           if-no-files-found: error
@@ -76,7 +80,7 @@ jobs:
     permissions:
       contents: write
     steps:
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           name: FileFindAgent-windows-x64
       - name: Publish GitHub Release
