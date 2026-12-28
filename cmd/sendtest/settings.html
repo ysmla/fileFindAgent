@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>微信取件设置 · FileFindAgent</title>
+<link rel="icon" href="data:,">
+<style>
+  :root{--ink:#123b41;--sea:#006c60;--wash:#def5ee;--line:#d5e2e2;--muted:#47676b;--warn:#a03b22}
+  *{box-sizing:border-box}
+  body{margin:0;color:var(--ink);background:#f4f8f9;font:15px/1.6 "Microsoft YaHei UI","PingFang SC",sans-serif}
+  main{max-width:990px;margin:4vh auto;padding:0 24px}
+  header,.row,form{display:flex;align-items:center;gap:12px}
+  header,.row{justify-content:space-between}
+  header{margin-bottom:24px}
+  strong,output,.mono{font-family:"Cascadia Mono",Consolas,monospace;font-variant-numeric:tabular-nums}
+  strong{font-size:16px;color:var(--sea);letter-spacing:-.6px}
+  h1,h2,p{margin:0}
+  h1{font-size:28px;letter-spacing:-.5px}
+  h2{font-size:17px}
+  p,small{color:var(--muted);font-size:14px;overflow-wrap:anywhere}
+  #connection{font-weight:bold}
+  #connection::before{content:"";display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:9px;background:#b96b25}
+  #connection.online::before{background:#008667}
+  .sheet{display:grid;grid-template-columns:36% 1fr;background:white;border:1px solid var(--line);border-radius:20px;overflow:hidden;box-shadow:0 15px 35px #163f4508}
+  aside{background:var(--wash);text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:28px;min-width:0}
+  .queue{width:100%;border-top:1px solid #a8d9cd;text-align:left;margin-top:18px;padding-bottom:0}
+  #qr,svg{width:min(100%,228px);border-radius:10px}
+  article{min-width:0;padding:6px 32px}
+  section{padding:18px 0}
+  section+section{border-top:1px solid var(--line)}
+  section p,.row+div,form{margin-top:8px}
+  button,input{font:inherit;color:inherit;padding:8px 14px;border-radius:9px}
+  button{background:var(--sea);color:white;font-weight:bold;cursor:pointer;border:1px solid var(--sea)}
+  button:hover{filter:brightness(.91)}
+  button:disabled{cursor:wait;opacity:.6}
+  button:focus-visible,input:focus-visible{outline:3px solid #2588ed;outline-offset:3px}
+  .quiet,#logout{color:var(--sea);background:transparent}
+  input{min-width:0;flex:1;background:white;border:1px solid #90afaf}
+  #pair{width:100%}
+  #limit{font:18px/1.3 "Cascadia Mono",Consolas,monospace}
+  #scope,#name{overflow-wrap:anywhere}
+  #scope{font-size:16px;margin-top:6px}
+  progress{display:block;width:100%;margin:8px 0 4px;height:10px;accent-color:var(--sea)}
+  #notice,#scanError{color:var(--warn)}
+  #notice{margin-top:15px}
+  #saved{color:var(--sea);font-size:14px}
+  #mode,#modelNote{color:var(--sea)}
+  #modelNote.error{color:var(--warn)}
+  #modelForm{display:grid;grid-template-columns:2fr 3fr;gap:10px 14px;margin-top:12px}
+  #modelForm label{min-width:0;font-size:14px;font-weight:600}
+  #modelForm input:not([type=checkbox]){width:100%;font:14px/1.6 "Cascadia Mono",Consolas,monospace;margin-top:4px}
+  .wide{grid-column:1/-1}
+  .permission{display:flex;align-items:start;gap:10px;padding:10px 12px;background:#f4f8f9;border-radius:9px;cursor:pointer}
+  .permission small{display:block;font-weight:400}
+  #preview{width:17px;height:17px;flex:none;margin:3px 0;accent-color:var(--sea)}
+  .actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px}
+  #clearModel{background:transparent;border-color:transparent;color:var(--warn);font-size:14px;margin-left:auto;padding:6px}
+  #notice:empty,#modelNote:empty{display:none}
+  [hidden]{display:none}
+  @media(max-width:780px){
+    main{margin:24px auto;padding:0 16px}
+    h1{font-size:22px}
+    #connection{font-size:13px}
+    .sheet{display:block}
+    aside{padding:20px;gap:10px}
+    svg{width:148px}
+    article{padding:0 20px}
+    section{padding:19px 0}
+    .queue{margin-top:8px;padding-top:12px}
+  }
+  @media(max-width:530px){
+    #modelForm{grid-template-columns:1fr}
+    button{padding:8px 10px}
+    #clearModel{margin-left:0}
+  }
+</style>
+<main>
+  <header>
+    <div><strong>FileFindAgent</strong><h1>微信取件设置</h1></div>
+    <span id="connection" role="status">正在连接</span>
+  </header>
+  <div class="sheet">
+    <aside>
+      <svg id="art" viewBox="0 0 216 143" aria-hidden="true">
+        <path d="M32 73V18Q32 9 41 9H88L109 30V73" fill="#fff" stroke="#006c60" stroke-width="2.4"/>
+        <path d="M87 10V31H108M49 35H73M49 45H86" fill="none" stroke="#006c60" stroke-width="2.4"/>
+        <path d="M14 57H130L96 92H46Z" fill="#006c60" stroke="#006c60" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M14 57V123Q14 131 22 131H122Q130 131 130 123V57L72 103Z" fill="#85d8bd" stroke="#006c60" stroke-width="2.4" stroke-linejoin="round"/>
+        <path d="M16 127L58 92M128 127L86 92" stroke="#006c60" stroke-width="2.4"/>
+        <path d="M148 103H156Q169 103 169 90V80" stroke="#006c60" stroke-width="2.5" stroke-dasharray="5 5" fill="none"/>
+        <path d="M168 11C117 11 113 56 143 65L140 78L157 69C210 78 229 11 168 11Z" fill="#fff" stroke="#006c60" stroke-width="2.4" stroke-linejoin="round"/>
+        <g fill="#006c60"><circle cx="152" cy="40" r="3"/><circle cx="167" cy="40" r="3"/><circle cx="182" cy="40" r="3"/></g>
+      </svg>
+      <img id="qr" alt="微信绑定二维码" hidden>
+      <h2 id="bindTitle">绑定微信</h2>
+      <p id="bindHint">请先核对授权目录。</p>
+      <p id="scanError" role="alert" hidden></p>
+      <form id="pair" hidden>
+        <input id="pin" name="pin" aria-label="微信配对码" autocomplete="one-time-code" placeholder="配对码" maxlength="64" required>
+        <button>确认</button>
+      </form>
+      <button id="login" hidden>获取二维码</button>
+      <button id="logout" hidden>解除本机绑定</button>
+      <section class="queue">
+        <div class="row"><h2 id="stage">等待任务</h2><small>排队中 <output id="waiting">0</output> 个</small></div>
+        <div id="transfer" hidden>
+          <div id="name"></div>
+          <progress id="bar" aria-label="上传进度" max="100"></progress>
+          <output id="bytes"></output>
+        </div>
+        <p id="last">还没有发送记录</p>
+      </section>
+    </aside>
+    <article>
+      <section>
+        <h2>授权目录</h2>
+        <div class="mono" id="scope">—</div>
+        <p id="lookup"></p>
+      </section>
+      <section>
+        <div class="row"><h2>OpenAI 兼容模型</h2><small id="mode"></small></div>
+        <p>微信请求、近期对话和候选信息会发给此模型。开始处理后 90 秒内回复结果或询问线索，排队和附件上传另计。</p>
+        <form id="modelForm" autocomplete="off">
+          <label class="wide">API 地址
+            <input id="baseURL" type="url" placeholder="https://api.example.com/v1" required spellcheck="false">
+          </label>
+          <label>模型名称
+            <input id="model" placeholder="模型 ID" required spellcheck="false">
+          </label>
+          <label>API 密钥
+            <input id="apiKey" type="password" autocomplete="off" placeholder="服务无需密钥时留空">
+          </label>
+          <label class="wide permission">
+            <input type="checkbox" id="preview">
+            <span>允许按需读取正文
+              <small>开启后，模型可获取授权目录内 PDF、Word 文档（.docx）和文本文件的正文片段。</small>
+            </span>
+          </label>
+          <div class="wide actions">
+            <button type="submit" id="saveModel" disabled>保存模型</button>
+            <button type="submit" class="quiet" id="testModel" disabled>测试连接</button>
+            <button type="button" id="clearModel" hidden>清除配置</button>
+          </div>
+        </form>
+        <p id="modelNote" role="status"></p>
+      </section>
+      <section>
+        <div class="row"><h2><label for="limit">单个文件上限</label></h2><span id="saved" role="status"></span></div>
+        <form id="settings">
+          <input id="limit" name="limit" type="number" min="1" step="1" required aria-describedby="unit">
+          <span class="mono" id="unit">MiB</span>
+          <button id="save" disabled>保存上限</button>
+        </form>
+        <p>默认 100 MiB。微信平台也可能限制文件大小。</p>
+      </section>
+    </article>
+  </div>
+  <p id="notice" role="alert"></p>
+</main>
+<script src="/settings.js"></script>
+</html>
