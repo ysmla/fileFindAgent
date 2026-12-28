@@ -10,6 +10,8 @@ FileFindAgent 是一款 Windows 文件查找助手。你可以在电脑上用自
 
 ## Windows 快速启动
 
+从 [GitHub Releases](https://github.com/ysmla/fileFindAgent/releases) 下载正式版。需要测试最新提交时，可从 [Windows x64 构建记录](https://github.com/ysmla/fileFindAgent/actions/workflows/windows.yml) 下载成功运行的构建产物。维护者请参阅 [自动构建与发布](build/README.md#自动构建与发布)。
+
 已有构建产物时，运行安装包 `FileFindAgent-Setup.exe` 或直接启动 `FileFindAgent.exe`。两种方式都需要 Microsoft Edge WebView2 Runtime。
 
 从源码运行时，在 Windows 10/11 x64 上准备 Go 1.26、Node.js 22.12 或更高版本和 MinGW-w64 的 `windres.exe`，然后在仓库根目录执行以下命令。
